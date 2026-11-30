@@ -244,6 +244,7 @@ export async function trouverMontreView() {
     el('summary', { style: { fontWeight: '650', cursor: 'pointer' }, text: '🧭 Indices, et si la montre ne sonne pas' }),
     el('ul', {},
       el('li', { text: 'Pour la sonnerie : l’appli Suunto connectée à la montre, ses notifications activées (appli Suunto → la montre → Notifications), le carnet autorisé à envoyer des notifications, et le son des notifications activé sur la montre. Rien ne vient ? Verrouille le téléphone : certaines montres ne reçoivent les notifications que téléphone verrouillé.' }),
+      el('li', { text: 'Mode « Ne pas déranger » (sur la montre ou sur le téléphone) : la montre reste muette. Dans ce cas, seul le chaud / froid au signal peut la retrouver.' }),
       parMontre ? el('li', { text: `Dernière plongée enregistrée par la montre : n°${parMontre.numero ?? '?'} · ${parMontre.lieuNom || ''}, le ${fmtDate(parMontre.date)}. Le sac de ce voyage ? Une poche de gilet ?` }) : null,
       vue ? el('li', { text: `Vue par le carnet ${ilYA(Date.now() - vue.at)} (signal ${vue.rssi} dBm).` }) : null,
       el('li', { text: 'Si l’appli Suunto se synchronise, la montre est à portée (10–30 m) : cherche dans le logement, pas dehors.' }),
