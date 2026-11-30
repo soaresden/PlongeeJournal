@@ -74,7 +74,7 @@ jobs:
           grep -q "capacitor-community-bluetooth-le" android/capacitor.settings.gradle \
             || { echo "::error::Module Bluetooth (@capacitor-community/bluetooth-le) absent du projet Android"; exit 1; }
           # Mise à jour depuis l'appli : téléchargement, puis installateur d'Android.
-          for MODULE in capacitor-filesystem capacitor-community-file-opener; do
+          for MODULE in capacitor-filesystem capacitor-community-file-opener capacitor-local-notifications; do
             grep -q "$MODULE" android/capacitor.settings.gradle \
               || { echo "::error::Module $MODULE absent du projet Android (mise à jour dans l'appli)"; exit 1; }
           done

@@ -80,6 +80,7 @@ export async function diversView() {
     el('div.tb-titre', {}, el('h2', { text: 'Raccourcis' })),
     el('div.liens', {},
       lien('⌚', 'Ma montre', 'Importer les plongées de la Suunto', () => navigate('montre')),
+      lien('📡', 'Où est ma montre ?', 'La faire sonner, ou la retrouver au signal (chaud / froid)', () => navigate('trouver-montre')),
       lien('☁', 'Compte Suunto', 'Récupérer l’historique en ligne', () => navigate('suunto-cloud')),
       lien('🎬', 'Mes vidéos', 'Quel dossier pCloud va avec quelle plongée', () => navigate('videos')),
       lien('🫁', 'Azote & oxygène', 'Où en est mon corps sur 7 jours : feux, saturation, avion', () => navigate('corps')),

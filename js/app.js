@@ -77,6 +77,7 @@ route('oxygene',          async () => (await import('./views/oxygene.js')).oxyge
 route('oxygene/:date',    async p => (await import('./views/oxygene.js')).oxygeneView(p));
 route('videos',           async () => (await import('./views/videos.js')).videosView());
 route('montre-aide',      montreAideView);
+route('trouver-montre',   async () => (await import('./views/trouver-montre.js')).trouverMontreView());
 route('urgence',          urgenceView);
 route('cv',               cvView);
 route('mn90',             mn90View);
@@ -372,7 +373,7 @@ onRender(async path => {
   const m = match(path);
   if (!m) { navigate('dives', true); return; }
   // Lecture seule : les écrans de saisie et de réglage restent fermés.
-  if (PARTAGE_ID && /^(reglages|setup|suunto|suunto-cloud|montre|montre-aide|urgence|dive\/new|seance\/new|buddy\/new)$|\/edit$|^buddy\/|^diver\/|^seance\//.test(path)) {
+  if (PARTAGE_ID && /^(reglages|setup|suunto|suunto-cloud|montre|montre-aide|trouver-montre|urgence|dive\/new|seance\/new|buddy\/new)$|\/edit$|^buddy\/|^diver\/|^seance\//.test(path)) {
     navigate('dives', true); return;
   }
 
@@ -447,7 +448,7 @@ onRender(async path => {
     dives: 'dives', dive: path === 'dive/new' ? 'dive/new' : 'dives',
     divers: 'divers', diver: 'divers',
     buddies: 'buddies', buddy: 'buddies', stats: 'stats',
-    reglages: 'reglages', mn90: 'mn90', cv: 'divers', suunto: 'divers', 'suunto-cloud': 'divers', montre: 'divers', 'montre-aide': 'divers', videos: 'divers', visites: 'divers', urgence: 'divers', corps: 'stats',
+    reglages: 'reglages', mn90: 'mn90', cv: 'divers', suunto: 'divers', 'suunto-cloud': 'divers', montre: 'divers', 'montre-aide': 'divers', 'trouver-montre': 'divers', videos: 'divers', visites: 'divers', urgence: 'divers', corps: 'stats',
     seances: 'dives', seance: 'dives',
   }[root];
   $$('#tabbar .tab').forEach(t => t.classList.toggle('active', t.dataset.route === tabFor));

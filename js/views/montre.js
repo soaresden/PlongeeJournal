@@ -187,6 +187,8 @@ export async function montreView() {
     dispo.ok ? null : el('div.hint', { style: { color: 'var(--danger, #e5534b)', marginTop: '8px' }, text: dispo.raison }),
     el('a', { href: '#/montre-aide', style: { display: 'inline-block', marginTop: '8px', fontSize: '13px' },
       text: 'Mode d’emploi : appairage et cohabitation avec l’appli Suunto ›' }),
+    el('a', { href: '#/trouver-montre', style: { display: 'block', marginTop: '4px', fontSize: '13px' },
+      text: '📡 Où est ma montre ? La faire sonner, ou la retrouver au signal ›' }),
   ));
 
   const btnConnexion = el('button.btn.primary.block', {
