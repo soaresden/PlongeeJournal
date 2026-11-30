@@ -1468,3 +1468,4 @@ tr.va-vide td { color: var(--text-mute); }
 .trouver[data-niveau="froid"] .tm-carte { border-color: #3aa0ff; background: rgba(58, 160, 255, .1); }
 .trouver[data-niveau="glace"] .tm-carte { border-color: #99c1f1; background: rgba(153, 193, 241, .08); }
 .tm-indices ul { margin-top: 8px; } .tm-carte .tm-emoji { font-size: 56px; } @media (max-width: 700px) { .tm-detail { min-height: 0; } .tm-titre { font-size: 22px; } }
+.tm-test { margin: 8px 0 0; padding-left: 18px; font-size: 13px; display: grid; gap: 3px; } .tm-test .oui { color: #2ec27e; } .tm-test .non { color: var(--text-mute); }

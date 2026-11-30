@@ -6,7 +6,8 @@
 
 import { el, fmtDate } from '../lib.js';
 import { store } from '../store.js';
-import { montreMemorisee, bleDisponible } from '../ble.js';
+import { montreMemorisee, bleDisponible, ouvrirLienOcean } from '../ble.js';
+import { OceanSession } from '../ocean-device.js';
 import { OCEAN_SERVICE, OCEAN_NOMS } from '../ocean-proto.js';
 import { lisser, proximite, niveau, tendance, intervalleBip, estLaMontre } from '../trouver-montre.js';
 
@@ -50,6 +51,49 @@ function sonnerie(etatEl) {
       envoyer();
     },
   };
+}
+
+/**
+ * Ce que la montre sait faire, d'après l'appli Suunto 6.15 : des
+ * ressources qu'elle réserve aux montres qui les annoncent. On ne fait que
+ * DEMANDER si elles existent (GET, comme pendant une synchro) : rien n'est
+ * écrit dans la montre.
+ */
+export const RESSOURCES_A_TESTER = [
+  { chemin: '/FindPhone/FindWatch/Control', quoi: 'Faire sonner la montre (« Trouver ma montre » de l’appli Suunto)' },
+  { chemin: '/Settings/User/AlarmClock/List', quoi: 'Les réveils, réglables depuis le téléphone' },
+  { chemin: '/Settings/WorkDay/AlarmClock/Config', quoi: 'Le réveil des jours de semaine' },
+  { chemin: '/Settings/Message/CategorySwitch', quoi: 'Activer / couper les notifications depuis le téléphone' },
+  { chemin: '/FindPhone/PhoneState', quoi: '(témoin) Trouver mon téléphone, que la montre sait faire' },
+];
+
+async function testerMontre(sortie) {
+  const lignes = new Map(RESSOURCES_A_TESTER.map(r => [r.chemin, el('li', { text: `… ${r.quoi}` })]));
+  sortie.replaceChildren(el('div.hint', { text: 'Connexion à la montre (garde-la près du téléphone)…' }), el('ul.tm-test', {}, ...lignes.values()));
+  let lien = null;
+  try {
+    lien = await ouvrirLienOcean({ journal: () => {} });
+    const session = new OceanSession(lien, { journal: () => {} });
+    await session.bonjour();
+    for (const r of RESSOURCES_A_TESTER) {
+      const li = lignes.get(r.chemin);
+      try {
+        const h = await session.get(r.chemin);
+        await session.liberer(h).catch(() => {});
+        li.textContent = `✅ ${r.quoi} : la montre connaît cette fonction`;
+        li.className = 'oui';
+      } catch (e) {
+        const statut = /statut (\d+)/.exec(e.message)?.[1];
+        li.textContent = `❌ ${r.quoi} : ${statut === '404' ? 'inconnue de la montre' : e.message}`;
+        li.className = 'non';
+      }
+    }
+    sortie.firstChild.textContent = 'Test fini (lecture seule, rien n’a été modifié dans la montre).';
+  } catch (e) {
+    sortie.firstChild.textContent = `✗ ${e.message || e}`;
+  } finally {
+    try { await lien?.fermer(); } catch { /* déjà fermée */ }
+  }
 }
 
 const ilYA = ms => {
@@ -264,12 +308,22 @@ export async function trouverMontreView() {
     el('div.hint', { style: { margin: '4px 0 8px' }, text: 'Une notification toutes les 5 s pendant 2 min, relayée par l’appli Suunto : la montre bipe ou vibre.' }),
     bSonner, etatSonnerie) : null;
 
+  const sortieTest = el('div');
+  const bTester = el('button.btn.sm', { type: 'button', text: '🧪 Tester ce que ma montre accepte', onclick: async () => {
+    bTester.disabled = true;
+    try { await testerMontre(sortieTest); } finally { bTester.disabled = false; }
+  } });
+  const carteTest = el('details.card.tm-test-carte', {},
+    el('summary', { style: { fontWeight: '650', cursor: 'pointer' }, text: '🧪 Sonnerie, réveil : ce que ta montre accepte' }),
+    el('div.hint', { style: { margin: '6px 0 8px' }, text: 'L’appli Suunto sait faire sonner une montre et régler ses réveils, mais seulement pour les modèles qui l’annoncent. Ce test demande à ta montre si elle connaît ces fonctions : lecture seule, comme une synchro.' }),
+    bTester, sortieTest);
+
   wrap.append(carteSonner || '',
     el('div.card.tm-carte', {},
       emoji, titre, detail, jauge,
       el('div.tm-bas', {}, chiffres, sens),
       el('div.btn-row.tm-boutons', {}, bChercher, bSon),
       journal),
-    indices);
+    indices, carteTest);
   return { title: 'Où est ma montre ?', node: wrap, back: true };
 }

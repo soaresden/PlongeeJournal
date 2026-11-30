@@ -417,6 +417,14 @@ await scenario('session', {}, async (s, montre) => {
     ops.includes('UNSUBSCRIBE') && ops.filter(o => o === 'RELEASE').length >= 2, ops.join(' '));
 });
 
+await scenario('ressource inconnue', {}, async (s, montre) => {
+  await s.bonjour();
+  let statut = null;
+  try { await s.get('/FindPhone/FindWatch/Control'); } catch (e) { statut = /statut (\d+)/.exec(e.message)?.[1]; }
+  check('test de la montre : ressource inconnue → 404', statut === '404', String(statut));
+  check('test de la montre : lecture seule (aucun PUT 0x0E envoyé)', !montre.envoye.some(p => p.op === 0x0E));
+});
+
 await scenario('morceau perdu', { perdreMorceau: 30 }, async (s, montre, journal) => {
   await s.bonjour();
   const fiches = await s.lister();
